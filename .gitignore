@@ -4,3 +4,9 @@
 .vercel
 node_modules/
 package-lock.json
+
+# never commit credentials or backups
+crm/LOGIN_CREDENTIALS.txt
+*secure-backup*
+SECURE_BACKUP_README.md
+.claude/
