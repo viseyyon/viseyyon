@@ -2,6 +2,7 @@
 // Saves to database AND sends Telegram notification
 
 import { createClient } from '@supabase/supabase-js';
+import nodemailer from 'nodemailer';
 
 export default async function handler(req, res) {
   // The form is served from the company domains but this function lives on Vercel, so browsers send a
@@ -63,11 +64,17 @@ export default async function handler(req, res) {
       // Continue to send Telegram even if DB fails
     }
 
-    // Send Telegram notification
-    const telegramSent = await sendTelegramNotification(formData, lead?.id);
+    // Send Telegram notification and the email copy to the company mailbox (the durable record)
+    const [telegramSent, emailSent] = await Promise.all([sendTelegramNotification(formData, lead?.id), sendLeadEmail(formData)]);
+
+    // Only tell the visitor it worked if the lead actually reached somewhere it will be read.
+    if (!lead?.id && !telegramSent && !emailSent) {
+      return res.status(502).json({ success: false, error: 'Could not deliver your message' });
+    }
 
     return res.status(200).json({
       success: true,
+      emailSent,
       message: "Thank you! Your message has been sent. We'll get back to you within 24 hours.",
       leadId: lead?.id,
       telegramSent
@@ -79,6 +86,32 @@ export default async function handler(req, res) {
       success: false,
       error: 'Internal server error'
     });
+  }
+}
+
+// Email the lead to the company mailbox. The subject carries the visitor's address so the mailbox
+// assistant can tell whom to answer; Reply-To makes a manual reply go to the visitor too.
+async function sendLeadEmail(formData) {
+  const user = process.env.LEAD_SMTP_USER, pass = process.env.LEAD_SMTP_PASS;
+  if (!user || !pass) {
+    console.warn('Lead email not configured');
+    return false;
+  }
+  const clean = v => String(v || '').replace(/[\r\n<>]/g, ' ').trim().slice(0, 120);
+  const name = clean(`${formData.firstName} ${formData.lastName}`), email = clean(formData.email);
+  try {
+    const transport = nodemailer.createTransport({ host: process.env.LEAD_SMTP_HOST || 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass } });
+    await transport.sendMail({
+      from: `"Viseyyon website" <${user}>`,
+      to: process.env.LEAD_TO || user,
+      replyTo: email,
+      subject: `Website enquiry from ${name} <${email}>`,
+      text: `${String(formData.message || '').slice(0, 4000)}\n\n---\nName: ${name}\nEmail: ${email}\nCompany: ${clean(formData.company) || 'Not provided'}\nSize: ${clean(formData.companySize) || 'Not provided'}\nInterest: ${clean(formData.interest) || 'Not specified'}\nSent from the website contact form.`,
+    });
+    return true;
+  } catch (error) {
+    console.error('Lead email error:', error);
+    return false;
   }
 }
 
