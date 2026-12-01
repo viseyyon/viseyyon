@@ -4,6 +4,19 @@
 import { createClient } from '@supabase/supabase-js';
 
 export default async function handler(req, res) {
+  // The form is served from the company domains but this function lives on Vercel, so browsers send a
+  // preflight (OPTIONS) first. Without an answer to it the browser never sends the lead at all.
+  const ALLOWED = ['https://www.viseyyon.com', 'https://viseyyon.com', 'https://www.viseyyon.in', 'https://viseyyon.in', 'https://www.viseyyon.tech', 'https://viseyyon.tech', 'https://viseyyon-website2.vercel.app'];
+  const origin = req.headers.origin;
+  if (ALLOWED.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
   // Only allow POST requests
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
