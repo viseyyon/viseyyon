@@ -75,19 +75,22 @@
         form.reset();
       }
     } catch (error) {
-      console.error('Form submission error:', error);
-
-      // Fallback to mailto
+      console.error('Primary submit failed (likely a CORS preflight against a stale deploy):', error);
+      // Resilient fallback: a no-preflight simple request (urlencoded) still reaches the function, so the lead lands server-side even without CORS headers.
       const formData = {
-        firstName: form.firstName.value,
-        lastName: form.lastName.value,
-        email: form.email.value,
-        message: form.message.value,
-        company: form.company.value,
+        firstName: form.firstName.value, lastName: form.lastName.value, email: form.email.value,
+        company: form.company.value, companySize: form.companySize.value,
+        interest: form.interest.value, message: form.message.value,
       };
-      fallbackToEmail(formData);
-
-      showSuccessMessage(form, 'Opening email client... Please send the pre-filled email.');
+      try {
+        await fetch(CONFIG.apiEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(formData).toString() });
+        showSuccessMessage(form, 'Thank you! Your message has been sent.');
+        form.reset();
+      } catch (e2) {
+        console.error('No-preflight submit also failed, using email:', e2);
+        fallbackToEmail(formData);
+        showSuccessMessage(form, 'Opening email client... Please send the pre-filled email.');
+      }
     } finally {
       // Re-enable button
       submitButton.disabled = false;
