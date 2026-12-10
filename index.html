@@ -167,6 +167,10 @@
     .form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     @media(max-width:520px){.form .row{grid-template-columns:1fr}}
     .fmsg{font-size:14px;margin-top:4px;min-height:20px;color:var(--on-navy-soft)}
+    .pchips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:540px;margin:0 auto 20px}
+    .pchip{font-family:'Plus Jakarta Sans';font-weight:600;font-size:13px;color:#cfe0f5;background:rgba(255,255,255,.07);border:1px solid var(--border-n);border-radius:999px;padding:8px 15px;cursor:pointer;transition:.15s}
+    .pchip:hover{background:rgba(255,255,255,.14);color:#fff}
+    .pchip.on{background:var(--cyan);border-color:var(--cyan);color:#07233a}
     /* FOOTER */
     footer{background:var(--navy-2);color:#fff;padding:46px 0 36px}
     .foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:center}
@@ -290,12 +294,13 @@
 
   <!-- CONTACT -->
   <section id="contact" class="cta-band"><div class="wrap">
-    <div class="shead reveal"><h2>Get in touch</h2><p>Tell us where your builds, tests or releases hurt. We'll come back with a written assessment &mdash; no commitment.</p></div>
+    <div class="shead reveal"><h2>Point our agents at the problem</h2><p>Paste a failing build, a flaky test, or just describe the pain &mdash; our agents read it and come back with a written root-cause assessment. No commitment.</p></div>
+    <div class="pchips reveal" id="pchips"><button type="button" class="pchip" data-tag="Build failures">Build failures</button><button type="button" class="pchip" data-tag="Flaky tests">Flaky tests</button><button type="button" class="pchip" data-tag="Slow CI/CD">Slow CI/CD</button><button type="button" class="pchip" data-tag="Firmware &amp; device bugs">Firmware &amp; device</button><button type="button" class="pchip" data-tag="Security &amp; compliance">Security &amp; compliance</button></div>
     <form class="form reveal" id="contactForm">
       <div class="row"><input name="name" placeholder="Your name" aria-label="Your name" required><input name="company" placeholder="Company" aria-label="Company"></div>
       <div class="row"><input name="email" type="email" placeholder="Work email" aria-label="Work email" required><input name="phone" placeholder="Phone (optional)" aria-label="Phone"></div>
-      <textarea name="message" rows="4" placeholder="What are you trying to fix?" aria-label="What are you trying to fix?" required></textarea>
-      <button type="submit" class="btn btn-primary" style="width:100%">Send message</button>
+      <textarea name="message" rows="4" placeholder="Describe the failure, or paste a build log / stack trace…" aria-label="What are you trying to fix?" required></textarea>
+      <button type="submit" class="btn btn-primary" style="width:100%">Get my assessment &rarr;</button>
       <div class="fmsg" id="fmsg" role="status" aria-live="polite"></div>
     </form>
     <p style="text-align:center;margin-top:18px;font-size:14px;color:var(--on-navy-soft)">Or email <a href="mailto:hello@viseyyon.in" style="color:#7dd3fc;font-weight:600">hello@viseyyon.in</a></p>
@@ -329,6 +334,7 @@
       document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
       document.querySelectorAll('.n[data-count]').forEach(el=>el.textContent=(+el.dataset.count).toLocaleString()+(el.dataset.suffix||''));
     }
+    document.querySelectorAll('.pchip').forEach(c=>c.addEventListener('click',()=>{c.classList.toggle('on');const ta=document.querySelector('#contactForm textarea');const tags=[...document.querySelectorAll('.pchip.on')].map(x=>x.dataset.tag);const base=ta.value.replace(/^\[[^\]]*\]\s*/,'');ta.value=(tags.length?'['+tags.join(', ')+'] ':'')+base;}));
     const f=document.getElementById('contactForm'),msg=document.getElementById('fmsg');
     f.addEventListener('submit',async ev=>{ev.preventDefault();msg.style.color='#c3cfe6';msg.textContent='Sending…';
       const d=Object.fromEntries(new FormData(f).entries());
