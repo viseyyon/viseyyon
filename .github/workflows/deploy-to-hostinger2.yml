@@ -22,4 +22,4 @@ jobs:
         local-dir: './'
         server-dir: '/home/u399810470/domains/viseyyon.com/public_html/'
         state-name: '.ftp-deploy-sync-state.json'
-        dangerous-clean-slate: true
+        dangerous-clean-slate: false
