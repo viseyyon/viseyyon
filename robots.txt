@@ -3,4 +3,4 @@ Allow: /
 Disallow: /crm/
 Disallow: /api/
 
-Sitemap: https://viseyyon.in/sitemap.xml
+Sitemap: https://www.viseyyon.com/sitemap.xml
