@@ -1,0 +1,9 @@
+{
+  "name": "Viseyyon Technologies",
+  "short_name": "Viseyyon",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4338ca",
+  "icons": [{ "src": "/images/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
